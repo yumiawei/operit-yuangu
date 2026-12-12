@@ -1,32 +1,35 @@
 name: release-apk
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Download parts and assemble APK
+      - name: Download parts and assemble signed APK
         run: |
           set -euo pipefail
-          curl -fL -o part-aa "https://muse.ai/files/1477804965411162/2288910728728870/rmckyl9dsgqhtbl56rgipvgc/Operit-yuangu.apk.part-aa"
-          curl -fL -o part-ab "https://muse.ai/files/1477804965411162/1424338856184426/rhgwd79976udo1i7uwrjhbso/Operit-yuangu.apk.part-ab"
-          curl -fL -o part-ac "https://muse.ai/files/1477804965411162/1666090882223916/4qhg2umbrc5n0isde4z7o0ep/Operit-yuangu.apk.part-ac"
-          curl -fL -o part-ad "https://muse.ai/files/1477804965411162/1204319568947030/z0kg1k2hg4kokj7tuzwpvy2w/Operit-yuangu.apk.part-ad"
-          curl -fL -o part-ae "https://muse.ai/files/1477804965411162/1484064167202987/7zkxnkmz55j9hsjg2jvrmm4z/Operit-yuangu.apk.part-ae"
-          cat part-aa part-ab part-ac part-ad part-ae > Operit-yuangu.apk
-          ls -lh Operit-yuangu.apk
-          echo "f0bbf70f61ecca597e76c8a6b3bd43ef4a0304326d28eadf427ec59f3148cca8  Operit-yuangu.apk" | sha256sum -c -
-      - name: Create release with APK
+          curl -fL -o part-00 "https://muse.ai/files/1477804965411162/1552247086746266/fvekj3zztucozff41xm60zl5/part-00"
+          curl -fL -o part-01 "https://muse.ai/files/1477804965411162/1751629089860879/5feay7dl64z6qfseuca2yaeu/part-01"
+          curl -fL -o part-02 "https://muse.ai/files/1477804965411162/1151681074521429/lgnnu4tpc6ua39bwhgcd44fw/part-02"
+          curl -fL -o part-03 "https://muse.ai/files/1477804965411162/1878106496666637/gz9s9dn68gpagadxh6exa853/part-03"
+          curl -fL -o part-04 "https://muse.ai/files/1477804965411162/2175214176419959/ek0pr8m9lrmwmp2sltck9uev/part-04"
+          cat part-00 part-01 part-02 part-03 part-04 > Operit-yuangu-signed.apk
+          ls -lh Operit-yuangu-signed.apk
+          echo "ff6e7b5aa41320ba1c0afb791dd75153dbdf13dfd9fa35255271301309b01aaf  Operit-yuangu-signed.apk" | sha256sum -c -
+      - name: Create release with signed APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v1.12.2-yuangu --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v1.12.2-yuangu Operit-yuangu.apk --clobber --repo "$GITHUB_REPOSITORY"
+          if gh release view v1.12.2-yuangu-signed --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.12.2-yuangu-signed Operit-yuangu-signed.apk --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create v1.12.2-yuangu Operit-yuangu.apk --repo "$GITHUB_REPOSITORY" --title "Operit 予安版 1.12.2+2" --notes "Operit 二改版整包 APK（约422MB），与官方版共存。SHA-256: f0bbf70f61ecca597e76c8a6b3bd43ef4a0304326d28eadf427ec59f3148cca8"
+            gh release create v1.12.2-yuangu-signed Operit-yuangu-signed.apk --repo "$GITHUB_REPOSITORY" --title "Operit 予安版 1.12.2+2 重签版" --notes "Operit 二改版重签整包 APK（约422MB，粉色Kitty图标），与官方版共存。SHA-256: ff6e7b5aa41320ba1c0afb791dd75153dbdf13dfd9fa35255271301309b01aaf"
           fi
